@@ -54,6 +54,7 @@ const heatmapMonthsEl = document.getElementById('heatmapMonths');
 const heatmapGridEl = document.getElementById('heatmapGrid');
 const heatmapTooltipEl = document.getElementById('heatmapTooltip');
 const hmFloatingTip = document.getElementById('hmFloatingTip');
+const projectsGridEl = document.getElementById('projectsGrid');
 const copyEmailBtn = document.getElementById('copyEmailBtn');
 
 const soundToggleBtn = document.getElementById('soundToggleBtn');
@@ -846,17 +847,112 @@ function renderContributions(data) {
 
 window.addEventListener('scroll', hideFloatingTip, { passive: true });
 
+const GITHUB_USERNAME = 'shivamvault';
+
+const REPO_FALLBACK_DESC = {
+  Snake_Ocdec: 'Interactive Ocdec web arcade build deployed on Vercel.',
+  OCDEC_LIFE: 'TypeScript repository in the Ocdec ecosystem.',
+  sih_ocdec: 'SIH Ocdec registration web portal deployed on Vercel.',
+};
+
+function renderProjects(repos) {
+  if (!projectsGridEl || !Array.isArray(repos) || !repos.length) return;
+
+  const filtered = repos
+    .filter((r) => !r.fork && r.name !== 'priv')
+    .sort((a, b) => {
+      const aLive = a.homepage ? 1 : 0;
+      const bLive = b.homepage ? 1 : 0;
+      if (aLive !== bLive) return bLive - aLive;
+      return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
+    })
+    .slice(0, 4);
+
+  if (!filtered.length) return;
+  projectsGridEl.innerHTML = '';
+
+  const updatedFmt = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' });
+
+  for (const repo of filtered) {
+    const card = document.createElement('div');
+    card.className = 'project-item';
+
+    const head = document.createElement('div');
+    head.className = 'project-head';
+
+    const title = document.createElement('h4');
+    title.textContent = repo.name;
+    head.appendChild(title);
+
+    if (repo.language) {
+      const langBadge = document.createElement('span');
+      langBadge.className = 'project-lang';
+      const dot = document.createElement('i');
+      dot.className = 'lang-dot';
+      dot.dataset.lang = repo.language;
+      langBadge.appendChild(dot);
+      langBadge.appendChild(document.createTextNode(repo.language));
+      head.appendChild(langBadge);
+    }
+
+    const desc = document.createElement('p');
+    desc.className = 'project-desc';
+    const fallbackNote = REPO_FALLBACK_DESC[repo.name];
+    if (repo.description) {
+      desc.textContent = repo.description;
+    } else if (fallbackNote) {
+      desc.textContent = fallbackNote;
+    } else if (repo.updated_at) {
+      desc.textContent = `Updated ${updatedFmt.format(new Date(repo.updated_at))}`;
+    } else {
+      desc.textContent = 'Public repository on github.com/shivamvault';
+    }
+
+    const links = document.createElement('div');
+    links.className = 'project-links';
+
+    if (repo.homepage) {
+      const liveLink = document.createElement('a');
+      liveLink.className = 'proj-btn live';
+      liveLink.href = repo.homepage;
+      liveLink.target = '_blank';
+      liveLink.rel = 'noopener noreferrer';
+      liveLink.textContent = 'Live ↗';
+      links.appendChild(liveLink);
+    }
+
+    const codeLink = document.createElement('a');
+    codeLink.className = 'proj-btn code';
+    codeLink.href = repo.html_url;
+    codeLink.target = '_blank';
+    codeLink.rel = 'noopener noreferrer';
+    codeLink.textContent = 'GitHub ↗';
+    links.appendChild(codeLink);
+
+    card.appendChild(head);
+    card.appendChild(desc);
+    card.appendChild(links);
+    projectsGridEl.appendChild(card);
+  }
+}
+
 async function loadGitHubData() {
   try {
-    const [userRes, contribRes] = await Promise.all([
-      fetch('https://api.github.com/users/ocdec'),
-      fetch('https://github-contributions-api.jogruber.de/v4/ocdec?y=last'),
+    const [userRes, contribRes, reposRes] = await Promise.all([
+      fetch(`https://api.github.com/users/${GITHUB_USERNAME}`),
+      fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`),
+      fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=10`),
     ]);
 
     if (userRes.ok) {
       const user = await userRes.json();
       if (user.name && ghNameEl) ghNameEl.textContent = user.name;
       if (user.avatar_url && ghAvatarEl) ghAvatarEl.src = user.avatar_url;
+    }
+
+    if (reposRes.ok) {
+      const repos = await reposRes.json();
+      renderProjects(repos);
     }
 
     if (contribRes.ok) {
@@ -897,15 +993,21 @@ if ('IntersectionObserver' in window && !reducedMotion) {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
           entry.target.classList.add('is-visible');
           observer.unobserve(entry.target);
         }
       }
     },
-    { threshold: 0.12 }
+    { threshold: 0.02 }
   );
-  revealItems.forEach((el) => observer.observe(el));
+  revealItems.forEach((el) => {
+    if (el.getBoundingClientRect().top < window.innerHeight) {
+      el.classList.add('is-visible');
+    } else {
+      observer.observe(el);
+    }
+  });
 } else {
   revealItems.forEach((el) => el.classList.add('is-visible'));
 }

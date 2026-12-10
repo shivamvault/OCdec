@@ -1029,9 +1029,137 @@ body.is-intro-active .page {
   gap: 22px;
 }
 
-.bento-github {
+.bento-github,
+.bento-projects {
   grid-column: span 12;
   gap: 22px;
+}
+
+/* Projects Showcase Grid */
+.projects-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.project-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(15, 5, 1, 0.58);
+  border: 1px solid rgba(255, 248, 241, 0.08);
+  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.project-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 106, 43, 0.42);
+  background: rgba(24, 8, 2, 0.72);
+}
+
+.project-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.project-head h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #fff8f1;
+}
+
+.project-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 248, 241, 0.06);
+  border: 1px solid rgba(255, 248, 241, 0.1);
+  font-family: var(--mono-font, monospace);
+  font-size: 10.5px;
+  color: rgba(255, 248, 241, 0.75);
+}
+
+.lang-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff6a2b;
+  display: inline-block;
+}
+
+.lang-dot[data-lang="JavaScript"] {
+  background: #f7df1e;
+}
+
+.lang-dot[data-lang="TypeScript"] {
+  background: #3178c6;
+}
+
+.lang-dot[data-lang="Python"] {
+  background: #3776ab;
+}
+
+.lang-dot[data-lang="HTML"] {
+  background: #e34f26;
+}
+
+.project-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 248, 241, 0.64);
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.proj-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.proj-btn.live {
+  background: #ff6a2b;
+  color: #1d0802;
+  font-weight: 800;
+}
+
+.proj-btn.live:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.proj-btn.code {
+  background: rgba(255, 248, 241, 0.06);
+  border: 1px solid rgba(255, 248, 241, 0.15);
+  color: #fff8f1;
+}
+
+.proj-btn.code:hover {
+  border-color: #ff6a2b;
 }
 
 .card-top,
@@ -1745,6 +1873,10 @@ body.is-intro-active .page {
   .contrib-stats {
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+
+  .projects-grid {
+    grid-template-columns: 1fr;
   }
 
   .stat-item {

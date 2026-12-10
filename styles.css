@@ -41,10 +41,25 @@ body[data-theme="obsidian"] .page {
   --paper: #fff8f1;
   --tile: #260c04;
   --cord: #ff6a2b;
-  --arc: rgba(255, 106, 43, 0.2);
+  --arc: rgba(255, 106, 43, 0.22);
   --cta-bg: #ff6a2b;
   --cta-fg: #1d0802;
   --nav-fg: #fff8f1;
+}
+
+body[data-theme="obsidian"] .pd-glow {
+  background: radial-gradient(
+    110% 80% at var(--mx, 50%) var(--my, 34%),
+    rgba(255, 106, 43, 0.14),
+    rgba(255, 106, 43, 0) 56%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+}
+
+body[data-theme="obsidian"] .corner-panel,
+body[data-theme="obsidian"] .mark,
+body[data-theme="obsidian"] .site-link {
+  border-color: rgba(255, 106, 43, 0.28);
 }
 
 body[data-theme="ivory"] .page {
@@ -57,6 +72,15 @@ body[data-theme="ivory"] .page {
   --cta-bg: #1d0802;
   --cta-fg: #fff8f1;
   --nav-fg: #1d0802;
+}
+
+body[data-theme="ivory"] .pd-glow {
+  background: radial-gradient(
+    110% 80% at var(--mx, 50%) var(--my, 34%),
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0) 56%,
+    rgba(29, 8, 2, 0.08) 100%
+  );
 }
 
 a {
